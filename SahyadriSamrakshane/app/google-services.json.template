@@ -1,0 +1,46 @@
+{
+  "_INSTRUCTIONS": [
+    "This is a TEMPLATE file. Replace it with your real google-services.json.",
+    "Download your real file from:",
+    "  Firebase Console → Project Settings → Your apps → google-services.json",
+    "Place the real file at: app/google-services.json",
+    "NEVER commit the real file to version control."
+  ],
+  "project_info": {
+    "project_number": "YOUR_PROJECT_NUMBER",
+    "project_id": "sahyadri-samrakshane",
+    "storage_bucket": "sahyadri-samrakshane.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:YOUR_PROJECT_NUMBER:android:YOUR_APP_ID",
+        "android_client_info": {
+          "package_name": "com.sahyadri.samrakshane"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "YOUR_FIREBASE_API_KEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

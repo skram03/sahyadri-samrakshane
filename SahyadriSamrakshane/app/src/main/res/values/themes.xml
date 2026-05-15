@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme -->
+    <style name="Theme.SahyadriSamrakshane" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Splash Screen theme using Android 12+ Splash Screen API -->
+    <style name="Theme.SahyadriSamrakshane.Splash" parent="Theme.SplashScreen">
+        <!-- Splash icon background -->
+        <item name="windowSplashScreenBackground">#1B5E20</item>
+        <!-- Splash animated icon (use a static icon if no animated vector) -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <!-- Duration of the animated icon -->
+        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <!-- Theme to use once splash is dismissed -->
+        <item name="postSplashScreenTheme">@style/Theme.SahyadriSamrakshane</item>
+    </style>
+
+</resources>

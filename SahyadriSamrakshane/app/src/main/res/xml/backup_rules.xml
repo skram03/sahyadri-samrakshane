@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Backup rules – exclude sensitive files from Android Auto Backup.
+  Credentials and cached images should NOT be backed up.
+-->
+<full-backup-content>
+    <!-- Exclude Room database (contains user data) -->
+    <exclude domain="database" path="sahyadri_db" />
+    <!-- Exclude DataStore preferences (contains tokens) -->
+    <exclude domain="file" path="datastore" />
+    <!-- Exclude captured image cache -->
+    <exclude domain="cache" path="." />
+    <!-- Exclude SharedPreferences -->
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>

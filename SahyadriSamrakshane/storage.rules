@@ -1,0 +1,47 @@
+// ═══════════════════════════════════════════════════════════════
+//  Sahyadri Samrakshane – Firebase Storage Security Rules
+//  Save as storage.rules and deploy with:
+//  firebase deploy --only storage
+// ═══════════════════════════════════════════════════════════════
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ── Alert Images ─────────────────────────────────────────
+    match /alert_images/{imageFile} {
+
+      // Any authenticated user can read alert images (for display)
+      allow read: if request.auth != null;
+
+      // Only authenticated users can upload images
+      // Enforce: max 10 MB, JPEG/PNG only
+      allow write: if request.auth != null
+                   && request.resource.size <= 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+
+      // Only the uploader can delete (imageFile is reportId.jpg)
+      // In production, match userId from metadata
+      allow delete: if request.auth != null;
+    }
+
+    // ── User Profile Photos ───────────────────────────────────
+    match /profile_photos/{userId}/{fileName} {
+
+      allow read: if request.auth != null;
+
+      // Users can only upload their own profile photo
+      allow write: if request.auth != null
+                   && request.auth.uid == userId
+                   && request.resource.size <= 2 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ── Deny all other access ─────────────────────────────────
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,90 @@
+// ═══════════════════════════════════════════════════════════════
+//  Sahyadri Samrakshane – Firebase Firestore Security Rules
+//  Save this file as firestore.rules in your Firebase project.
+//  Deploy with: firebase deploy --only firestore:rules
+// ═══════════════════════════════════════════════════════════════
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper Functions ─────────────────────────────────────
+
+    // Returns true if the requesting user is signed in
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Returns true if the requesting user owns the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Returns true if the incoming data has all required fields
+    function hasRequiredAlertFields() {
+      return request.resource.data.keys().hasAll([
+        'id', 'userId', 'alertType', 'latitude', 'longitude',
+        'timestamp', 'status', 'severity'
+      ]);
+    }
+
+    // Returns true if the alert type is valid
+    function isValidAlertType() {
+      return request.resource.data.alertType in [
+        'FOREST_FIRE', 'LANDSLIDE', 'ILLEGAL_TREE_CUTTING', 'WILDLIFE_SIGHTING'
+      ];
+    }
+
+    // Returns true if the severity is valid
+    function isValidSeverity() {
+      return request.resource.data.severity in ['LOW', 'MEDIUM', 'HIGH'];
+    }
+
+    // Returns true if the status is valid
+    function isValidStatus() {
+      return request.resource.data.status in [
+        'REPORTED', 'VERIFIED', 'TEAM_DISPATCHED', 'RESOLVED'
+      ];
+    }
+
+    // ── Users Collection ─────────────────────────────────────
+    match /users/{userId} {
+
+      // Users can read and update their own profile only
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId)
+                    && request.resource.data.uid == userId; // Cannot change uid
+      allow delete: if false; // Profiles cannot be deleted via client
+    }
+
+    // ── Alerts Collection ─────────────────────────────────────
+    match /alerts/{alertId} {
+
+      // Any authenticated user can read all alerts (for map display)
+      allow read: if isAuthenticated();
+
+      // Only authenticated users can create; must own the document
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid
+                    && hasRequiredAlertFields()
+                    && isValidAlertType()
+                    && isValidSeverity()
+                    && isValidStatus();
+
+      // Owners can update their own alerts;
+      // but status changes (e.g., VERIFIED→RESOLVED) are reserved
+      // for admin/authority accounts in production (add role check here)
+      allow update: if isOwner(resource.data.userId)
+                    && request.resource.data.userId == resource.data.userId; // userId immutable
+
+      // Owners can delete their own reports
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    // ── Deny all other access ─────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
